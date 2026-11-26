@@ -28,7 +28,7 @@ uv run python studio.py preview-video --job "$job"
 uv run python studio.py status --job "$job"
 ```
 
-Review the script before approving it. Review the alignment report and the generated character design sheet and contact sheet. Use `storyboard --production` for 1080 × 1920. The preview stills will remain at the configured preview resolution.
+Review the script before approving it. Review the alignment report, character design sheet and contact sheet. The preview also writes `shot-review.json` with entry, middle and exit stills, visual intent, camera, real word timings and sound cues. Use `storyboard --production` for 1080 × 1920. The preview stills will remain at the configured preview resolution.
 
 ```sh
 uv run python studio.py approve --job "$job" --stage character

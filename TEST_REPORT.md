@@ -16,3 +16,7 @@ Before the live-account test, `uv run python -m unittest discover -s tests -v` p
 - A live Colab Tesla T4 produced and returned a verified Cycles CUDA frame. The worker sampled 16% peak GPU utilization and 745 MiB peak GPU memory. Blender EEVEE exited with code 1 on the first attempt.
 - A 24-frame live Cycles CUDA run returned 24 distinct PNG digests, 1.98 seconds per frame on average, and 20% peak sampled GPU utilization. The T4 runtime was released after verification.
 - EEVEE retests fixed the Blender engine enum and removed the use of Blender’s background-incompatible Python drawing API. The latest headless attempt did not record NVIDIA utilization, so its output was not accepted as a verified GPU render.
+
+## Combined kit review
+
+A real preview run for job `a4056a72fffd` rendered and validated the entry, middle and exit of both shots at 360 × 640. The six PNGs opened successfully, the shot report matched the render-input checksum, and the ledger retained all 10 words from the live Deepgram transcript. Reviewing the contact sheet showed that the cube clips the right edge on the final frame. Creative acceptance is pending. The existing local FFmpeg/FFprobe encode and decode test passed.

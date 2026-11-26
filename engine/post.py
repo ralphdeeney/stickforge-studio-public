@@ -61,6 +61,39 @@ def contact_sheet(paths, target):
     sheet.save(target)
 
 
+def shot_review(timeline, fingerprint):
+    """Build the shot ledger before rendering its review stills."""
+    report = {
+        "render_input_sha256": fingerprint,
+        "review_status": "pending",
+        "contact_sheet": "contact-sheet.png",
+        "shots": [],
+    }
+    for scene in timeline["scenes"]:
+        first, last = scene["start_frame"], scene["end_frame"]
+        stills = {
+            label: {"frame": frame, "path": f"preview/frame-{frame:06}.png"}
+            for label, frame in (("entry", first), ("middle", (first + last) // 2), ("exit", last))
+        }
+        report["shots"].append({
+            "id": scene["id"],
+            "start": scene["start"],
+            "end": scene["end"],
+            "narration": scene["narration"],
+            "visual_intent": scene["visual"],
+            "character": scene["character"],
+            "expression": scene["expression"],
+            "pose": scene.get("pose", "standing"),
+            "prop": scene["prop"],
+            "camera_move": scene["shot"],
+            "transition_in": scene["transition"],
+            "caption_words": scene["words"],
+            "sound_cues": scene["sound_cues"],
+            "stills": stills,
+        })
+    return report
+
+
 SOUNDS = {
     "click": (840, .10), "pop": (360, .16), "chime": (1047, .48), "whoosh": (220, .32),
     "impact": (95, .19), "footsteps": (130, .14), "coins": (1650, .24), "door": (155, .37),

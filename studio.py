@@ -11,7 +11,7 @@ from engine.audio import estimate, fingerprint, narration, voice
 from engine.characters import character_assets
 from engine.core import ROOT, Blocked, Store, load_config, production_lock, read_json, run, secret, write_json
 from engine.benchmark import benchmark_scene
-from engine.post import assemble, contact_sheet, validate_video
+from engine.post import assemble, contact_sheet, shot_review, validate_video
 from engine.rendering import (Colab, artifact_id, blender_path, create_package,
                               local_render, missing_frames, render_remote,
                               import_batch, bind_render)
@@ -236,10 +236,13 @@ def job_action(args, cfg, store):
                 (preview_dir / "assets").symlink_to(directory / "assets", target_is_directory=True)
         else:
             preview_dir = directory
-        selected = sorted({frame for scene in timeline["scenes"]
-                           for frame in (scene["start_frame"], (scene["start_frame"] + scene["end_frame"]) // 2)})
+        report = shot_review(timeline, artifact_id(directory))
+        stills = {still["frame"]: directory / still["path"]
+                  for shot in report["shots"] for still in shot["stills"].values()}
+        selected = sorted(stills)
         local_render(preview_dir, selected, directory / "preview", threads)
-        contact_sheet([directory / "preview" / f"frame-{frame:06}.png" for frame in selected], directory / "contact-sheet.png")
+        contact_sheet([stills[frame] for frame in selected], directory / "contact-sheet.png")
+        write_json(directory / "shot-review.json", report)
         store.state(job, "PREVIEW_READY")
         if command == "preview":
             print(directory / "contact-sheet.png")
