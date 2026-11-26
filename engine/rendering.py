@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import re
 import shutil
 import stat
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .core import ROOT, Blocked, atomic, check_space, run, write_json
+from .core import ROOT, Blocked, atomic, check_space, read_json, run, write_json
 
 BLENDER_VERSION = "4.5.17"
 FRAME = re.compile(r"frame-(\d{6})\.png")
@@ -31,8 +32,18 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def renderer_sources(directory, timeline):
+    snapshot = directory / "renderer-snapshot"
+    names = ["blender_scene.py"]
+    if any(shot["environment"].startswith("roman-") for shot in timeline["scenes"]):
+        names.append("roman_world.py")
+    source = snapshot if snapshot.is_dir() else ROOT / "engine"
+    return [source / name for name in names]
+
+
 def artifact_id(directory):
-    files = [directory / "timeline.json", ROOT / "engine/blender_scene.py"]
+    timeline = directory / "timeline.json"
+    files = [timeline, *renderer_sources(directory, read_json(timeline))]
     files.extend(sorted(path for path in (directory / "assets").glob("*.png")
                         if ASSET.fullmatch(f"assets/{path.name}")))
     return sha("".join(sha(path.read_bytes()) for path in files).encode())
@@ -62,8 +73,8 @@ def missing_frames(directory, size, count, hashes):
 
 
 def create_package(directory, timeline, job, target, max_bytes):
-    members = {"timeline.json": (directory / "timeline.json").read_bytes(),
-               "blender_scene.py": (ROOT / "engine/blender_scene.py").read_bytes()}
+    members = {"timeline.json": (directory / "timeline.json").read_bytes()}
+    members.update({source.name: source.read_bytes() for source in renderer_sources(directory, timeline)})
     required = {f"assets/milo-{shot['expression']}-{shot.get('pose', 'standing')}-{state}.png"
                 for shot in timeline["scenes"] for state in ("rest", "talk", "blink")}
     for name in sorted(required):
@@ -145,7 +156,7 @@ class Colab:
         self.session = session
         self.deadline = time.monotonic() + config["max_runtime_seconds"]
 
-    def call(self, command, *args, session=True, retry=False, input=None):
+    def call(self, command, *args, session=True, retry=False, input=None, limit=240):
         argv = [*self.base, command, *(["-s", self.session] if session else []), *args]
         attempts = self.config["transfer_retries"] + 1 if retry else 1
         for attempt in range(attempts):
@@ -155,7 +166,7 @@ class Colab:
             try:
                 result = run(*argv, text=True, capture_output=True, input=input,
                              **({"stdin": subprocess.DEVNULL} if input is None else {}),
-                             timeout=60 if command == "stop" else min(remaining, 240))
+                             timeout=60 if command == "stop" else min(remaining, limit))
                 return result.stdout
             except subprocess.CalledProcessError as exc:
                 reason = (exc.stderr or "") + (exc.stdout or "")
@@ -215,12 +226,172 @@ def session_exists(stdout, name):
     return re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", stdout) is not None
 
 
+def free_preflight(client, name):
+    usage = client.usage()
+    if not re.search(r"Current balance:\s*0(?:\.0+)? compute units", usage):
+        raise Blocked("Free-only mode requires a verified zero paid compute-unit balance")
+    sessions = client.sessions()
+    own_runtime = session_exists(sessions, name)
+    if "No active sessions" not in sessions and (not own_runtime or len(sessions.strip().splitlines()) != 1):
+        raise Blocked("Another Colab runtime is active. Free-only mode starts at most one dedicated T4.")
+    return {"usage_before": usage.strip(), "mode": "free-t4", "reuse_named_runtime": own_runtime}
+
+
+def render_free(store, job, directory, timeline, cfg, *, engine="cycles", backend="CUDA", frame_limit=None, recover_only=False):
+    """Render with one managed-kernel call and recover completed batches on Instabox."""
+    if engine != "cycles" or backend != "CUDA":
+        raise Blocked("The verified free T4 route uses Cycles CUDA")
+    if frame_limit is not None and not 1 <= frame_limit <= 3600:
+        raise ValueError("--frame-limit must be between 1 and 3600")
+    size = timeline["size"]
+    samples = 12 if size[0] >= 1080 else 4
+    name = f"stickforge-free-{job}"
+    client = Colab(cfg, name)
+    binding = bind_render(directory, engine, backend, samples, persist=False)
+    frame_dir = directory / "frames"
+    cleanup = directory / "runtime-cleanup.txt"
+    active_plan = directory / "active-render.json"
+    missing = missing_frames(frame_dir, size, timeline["frame_count"], store.hashes(job))
+    if not missing and not (cleanup.exists() or active_plan.exists()):
+        return 0
+    package = directory / "render.zip"
+    manifest = create_package(directory, timeline, job, package, cfg["max_package_bytes"])
+    usage = free_preflight(client, name)
+    write_json(directory / "compute-preflight.json", usage)
+    bind_render(directory, engine, backend, samples)
+    expected = {"job": job, "inputs": manifest["inputs"], "engine": engine,
+                "backend": backend, "samples": binding["samples"], "renderer_kind": "gpu"}
+    root = f"/content/{name}"
+    if usage["reuse_named_runtime"]:
+        try:
+            if active_plan.exists():
+                prior = read_json(active_plan)
+                if prior["expected"] != expected:
+                    raise ValueError("Active render inputs disagree with the approved package")
+                files = client.call("ls", root, limit=20).splitlines()
+                missing_set = set(missing)
+                for indices in prior["batches"]:
+                    if set(indices) & missing_set and f"batch-{indices[0]:06}.zip" in files:
+                        checkpoint_free_batch(client, store, job, directory, root, indices, size, expected)
+        finally:
+            client.stop()
+            active_plan.unlink(missing_ok=True)
+            cleanup.unlink(missing_ok=True)
+        missing = missing_frames(frame_dir, size, timeline["frame_count"], store.hashes(job))
+    if recover_only or not missing:
+        return len(missing)
+    pending = missing[:frame_limit]
+    check_space(directory, size[0] * size[1] * 3 * len(pending))
+    remote_package = root + "-input.zip"
+    batches = [pending[start:start + cfg["batch_frames"]] for start in range(0, len(pending), cfg["batch_frames"])]
+    write_json(active_plan, {"expected": expected, "batches": batches})
+    script = (ROOT / "workers/colab/render_worker.py").read_text() + f"""
+root = Path({root!r})
+root.mkdir(exist_ok=True)
+shutil.copyfile({remote_package!r}, root / 'input.zip')
+print("Preparing pinned Blender", flush=True)
+prepare(root, {manifest['inputs']!r})
+for frames in {batches!r}:
+    print(f"Rendering frames {{frames[0]}}–{{frames[-1]}}", flush=True)
+    (root / 'batch.zip').unlink(missing_ok=True)
+    render_batch(root, frames, 'cycles', 'CUDA', {samples!r})
+    (root / 'batch.zip').replace(root / f"batch-{{frames[0]:06}}.zip")
+    print(f"Rendered frames {{frames[0]}}–{{frames[-1]}}", flush=True)
+"""
+    committed = 0
+    failure = None
+    try:
+        client.create()
+        atomic(directory / "remote-status.txt", client.status().encode())
+        client.upload(package, remote_package)
+        with tempfile.TemporaryDirectory(dir=directory) as scratch:
+            workspace = Path(scratch)
+            program = workspace / "render.py"
+            program.write_text(script)
+            env = dict(os.environ)
+            env.pop("DEEPGRAM_API_KEY", None)
+            with (directory / "remote-render.log").open("a") as log:
+                process = subprocess.Popen([*client.base, "exec", "-s", name, "--timeout", "180", "-f", str(program)],
+                                           stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=env)
+                try:
+                    for indices in batches:
+                        filename = f"batch-{indices[0]:06}"
+                        wait_for_batch(client, process, root, filename + ".zip")
+                        checkpoint_free_batch(client, store, job, directory, root, indices, size, expected)
+                        committed += len(indices)
+                except Blocked as exc:
+                    failure = exc
+                finally:
+                    stop_execution(process)
+    except BaseException as exc:
+        failure = exc
+        raise
+    finally:
+        try:
+            client.stop()
+            cleanup.unlink(missing_ok=True)
+            active_plan.unlink(missing_ok=True)
+        except Blocked as exc:
+            atomic(cleanup, f"{name}: {exc}\n".encode())
+            if failure is None:
+                raise
+    if failure is not None:
+        raise Blocked(f"{failure}. Saved {committed} verified frames from this attempt.") from failure
+    return len(missing) - committed
+
+
+def checkpoint_free_batch(client, store, job, directory, root, indices, size, expected):
+    filename = f"batch-{indices[0]:06}"
+    with tempfile.TemporaryDirectory(dir=directory) as scratch:
+        target = Path(scratch) / "batch.zip"
+        client.download(f"{root}/{filename}.zip", target)
+        report = import_batch(target, directory / "frames", indices, size, expected=expected)
+    write_json(directory / f"{filename}.json", report)
+    store.batch(job, indices[0], indices[-1], report["sha256"])
+    print(f"Verified GPU frames {indices[0]}–{indices[-1]}", flush=True)
+
+
+def wait_for_batch(client, process, root, filename):
+    while time.monotonic() < client.deadline - 30:
+        try:
+            files = client.call("ls", root, limit=15)
+        except Blocked:
+            files = ""
+        if filename in files.splitlines():
+            return
+        if process.poll() is not None:
+            break
+        time.sleep(6)
+    raise Blocked(f"Colab did not produce {filename} before disconnect or deadline. Check remote-render.log")
+
+
+def stop_execution(process):
+    if process.poll() is None:
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+
+
 def bind_render(directory, engine, backend, samples, *, persist=True):
     path = directory / "render-settings.json"
     binding = {"assets": artifact_id(directory), "engine": engine, "backend": backend, "samples": samples}
     if path.exists() and json.loads(path.read_text()) != binding:
         raise ValueError("Render settings changed after checkpointing. Create a new job for changed inputs.")
     if persist:
+        snapshot = directory / "renderer-snapshot"
+        if not snapshot.exists():
+            with tempfile.TemporaryDirectory(dir=directory) as scratch:
+                sources = Path(scratch) / "renderer"
+                sources.mkdir()
+                for source in renderer_sources(directory, read_json(directory / "timeline.json")):
+                    atomic(sources / source.name, source.read_bytes())
+                sources.rename(snapshot)
         write_json(path, binding)
     return binding
 

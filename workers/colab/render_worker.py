@@ -37,7 +37,7 @@ def prepare(root, expected=None):
             raise ValueError("Render package does not match submitted checksums")
         import re
         for name, checksum in manifest["inputs"].items():
-            if name not in {"blender_scene.py", "timeline.json"} and not re.fullmatch(
+            if name not in {"blender_scene.py", "roman_world.py", "timeline.json"} and not re.fullmatch(
                     r"assets/milo-[a-z]+-[a-z]+-(rest|talk|blink)\.png", name):
                 raise ValueError("Unexpected render package file")
             data = package.read(name)

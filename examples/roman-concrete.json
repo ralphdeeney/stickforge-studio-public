@@ -1,0 +1,20 @@
+{
+  "audience": "Short-form history and science viewers",
+  "question": "How could some Roman concrete close its own cracks?",
+  "research": [
+    "Pompeii construction-site evidence shows quicklime dry-mixed with pozzolan before water was added.",
+    "Privernum samples contained lime clasts consistent with hot mixing.",
+    "The 2023 study observed crack sealing and reduced water flow in a modern Roman-inspired test mix."
+  ],
+  "references": [
+    "https://doi.org/10.1038/s41467-025-66634-7",
+    "https://doi.org/10.1126/sciadv.add1602"
+  ],
+  "scenes": [
+    {"narration":"Why could some Roman concrete heal its own cracks?", "visual":"Reveal a split mortar sample against an unfinished Roman wall.", "environment":"roman-yard", "expression":"confused", "pose":"pointing", "shot":"reveal", "sound":"impact", "action":"inspect","cue_word":"cracks"},
+    {"narration":"At Pompeii, builders mixed quicklime with volcanic ash before adding water.", "visual":"Track the pale lime and dark ash into a mixing basin.", "environment":"roman-yard", "expression":"neutral", "pose":"carrying", "shot":"tracking", "sound":"water", "action":"mix","cue_word":"water"},
+    {"narration":"The mix heated up and left tiny white lumps in the wall.", "visual":"Reveal the warm cross section of the mortar and its pale inclusions.", "environment":"roman-cutaway", "expression":"shocked", "pose":"pointing", "shot":"close", "sound":"pop", "action":"inspect","cue_word":"lumps"},
+    {"narration":"When water reached a crack, calcium from those lumps could form new crystals.", "visual":"Follow droplets down the fracture and show crystals growing between the faces.", "environment":"roman-cutaway", "expression":"confused", "pose":"pointing", "shot":"orbit", "sound":"chime", "action":"grow","cue_word":"crystals"},
+    {"narration":"In a lab, a Roman inspired mix sealed cracks that water could flow through.", "visual":"Show the experimental mortar between a source of water and a catch tray, then stop the flow as the gap seals.", "environment":"roman-test", "expression":"happy", "pose":"standing", "shot":"dolly", "sound":"click", "action":"seal","cue_word":"sealed"}
+  ]
+}

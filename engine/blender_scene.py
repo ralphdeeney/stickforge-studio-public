@@ -135,6 +135,8 @@ def initialize(settings, environment, textures, options):
             for device in prefs.devices:
                 device.use = device.type == options.backend
             scene.cycles.device = "GPU"
+            scene.cycles.denoising_use_gpu = True
+            scene.render.use_persistent_data = True
             print(f"Cycles {options.backend} GPU devices: {[device.name for device in devices]}", flush=True)
     else:
         scene.eevee.taa_render_samples = options.samples
@@ -148,7 +150,12 @@ def initialize(settings, environment, textures, options):
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.render.use_compositing = False
-    cube, rotor = scenery(environment)
+    if environment.startswith("roman-"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from roman_world import build_roman
+        cube, rotor = None, build_roman(environment, solid, material, lighting)
+    else:
+        cube, rotor = scenery(environment)
     actor, texture, images = character(textures)
     bpy.ops.object.camera_add()
     camera = bpy.context.object
@@ -177,10 +184,14 @@ def render(options):
         camera.location = Vector(path["position"]).lerp(Vector(path["end_position"]), eased)
         camera.rotation_euler = (Vector(path["target"]) - camera.location).to_track_quat("-Z", "Y").to_euler()
         camera.data.lens = camera.data.sensor_height / (2 * math.tan(math.radians(path["vertical_fov"]) / 2))
-        lift = 0.48 * eased if shot["expression"] == "shocked" else 0
-        cube.location = (0.95 + lift * 0.65, 0.2 + lift * 0.3, 1.49 + lift + 0.12 * math.sin(seconds * 4))
-        cube.rotation_euler = (0.25 + seconds * 0.3, seconds * 0.47, seconds * 1.27)
-        rotor.rotation_euler.y = seconds * 0.8
+        if cube is None:
+            from roman_world import animate_roman
+            animate_roman(rotor, shot.get("action", "inspect"), eased, seconds)
+        else:
+            lift = 0.48 * eased if shot["expression"] == "shocked" else 0
+            cube.location = (0.95 + lift * 0.65, 0.2 + lift * 0.3, 1.49 + lift + 0.12 * math.sin(seconds * 4))
+            cube.rotation_euler = (0.25 + seconds * 0.3, seconds * 0.47, seconds * 1.27)
+            rotor.rotation_euler.y = seconds * 0.8
         actor.location = shot["character_position"]
         actor.location.z += 0.025 * math.sin(seconds * 5)
         actor.rotation_euler.z = math.atan2(camera.location.x - actor.location.x,

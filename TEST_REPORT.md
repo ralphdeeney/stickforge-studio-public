@@ -20,3 +20,11 @@ Before the live-account test, `uv run python -m unittest discover -s tests -v` p
 ## Combined kit review
 
 A real preview run for job `a4056a72fffd` rendered and validated the entry, middle and exit of both shots at 360 × 640. The six PNGs opened successfully, the shot report matched the render-input checksum, and the ledger retained all 10 words from the live Deepgram transcript. Reviewing the contact sheet showed that the cube clips the right edge on the final frame. Creative acceptance is pending. The existing local FFmpeg/FFprobe encode and decode test passed.
+
+## Complete narrated GPU prototype
+
+Job `a4056a72fffd` completed a real end-to-end run. The existing live Deepgram narration and all 10 timestamps were reused. Cycles CUDA rendered all 117 frames on free Tesla T4 runtimes. Instabox verified 10 batch archives and 117 PNG checksums against the bound package. After a planned 12-frame stop, a new runtime rendered the remaining frames. When the local CLI process later exited, finished archives were recovered over the official CLI before the runtime was released.
+
+FFmpeg encoded and fully decoded the 4.875-second vertical MP4 at 360 × 640 and 24 FPS with H.264 video and AAC audio. The measured audio peak was -1.9 dBFS and the near-static interval detector reported none. Peak sampled GPU utilization was 41%. The final action and caption were inspected in an encoded frame. MP4 SHA-256 is `dfa58c76a0b6be0bae549ab40925cd9458df17c1d5ed1745f42e3ef2db459b89`.
+
+`outputs/a4056a72fffd/stickforge.mp4` and `outputs/a4056a72fffd/stickforge.qa.json` contain the deliverable and QA data.

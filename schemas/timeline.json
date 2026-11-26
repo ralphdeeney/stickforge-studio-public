@@ -20,11 +20,11 @@
           "start_frame":{"type":"integer","minimum":1}, "end_frame":{"type":"integer","minimum":1},
           "words":{"type":"array","items":{"type":"object","required":["word","start","end"]}},
           "narration":{"type":"string"}, "visual":{"type":"string"},
-          "environment":{"enum":["lab","courtyard","coast"]},
+          "environment":{"enum":["lab","courtyard","coast","roman-yard","roman-cutaway","roman-test"]},
           "expression":{"enum":["neutral","happy","shocked","angry","confused","afraid","sad","suspicious"]},
           "shot":{"enum":["dolly","orbit","reveal","tracking","wide","close"]},
           "character":{"const":"milo"}, "character_position":{"$ref":"#/$defs/vector"},
-          "prop":{"const":"levitating-cube"}, "lighting":{"type":"string"},
+          "prop":{"enum":["levitating-cube","mortar-sample"]}, "lighting":{"type":"string"},
           "camera":{
             "type":"object","additionalProperties":false,
             "required":["position","end_position","target","vertical_fov","easing"],
@@ -35,6 +35,8 @@
             }
           },
           "transition":{"enum":["continuous","cut"]},"background_motion":{"type":"string"},
+          "cue_word":{"type":"string"},
+          "action":{"enum":["inspect","mix","grow","seal"]},
           "sound":{"type":"string"},"pose":{"type":"string"},
           "sound_cues":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["kind","time"],"properties":{"kind":{"type":"string"},"time":{"type":"number","minimum":0}}}}
         }

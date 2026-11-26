@@ -24,3 +24,11 @@ The earlier local 360 × 640 test used Cycles CPU. Its MP4 and the later live De
 ## 24-frame Cycles follow-up
 
 Job `84b134a05a1b` produced 24 distinct, validated 180 × 320 PNGs. Blender reported the active CUDA device as Tesla T4. Batch elapsed time was 47.61 s, averaging 1.98 s/frame including launch overhead. Peak sampled GPU utilization was 20% and peak sampled GPU memory was 745 MiB. Mean PNG size was 77,076 bytes. The downloaded frame hashes, render settings and GPU samples are in the job's `batch-000001.json`. The CLI released the runtime after verification.
+
+## Narrated prototype render
+
+Job `a4056a72fffd` completed 117 frames at 360 × 640 with 4 Cycles CUDA samples. Ten batches were imported and verified on Instabox. A 12-frame first tranche confirmed resume across separate allocations. A later local command exit was recovered by retrieving the immutable batch archives from the active remote runtime. Colab confirmed release after the final transfer. Peak sampled GPU utilization was 41%. The downloaded frames were used for an independently decoded H.264/AAC MP4 with existing live Deepgram narration.
+
+## Full HD preset and archive recovery
+
+Job `7035545dc568` verified a 1080 × 1920 production frame using Cycles CUDA at 12 samples. The one-frame run took 3.87 s including Blender launch and recorded 99% peak sampled GPU utilization. The CLI recovered the frame through `resume --free-t4 --recover-only`, verified its archive manifest, output size and digest, and stopped the existing T4. The same job uses its pinned inputs for the remaining frames.

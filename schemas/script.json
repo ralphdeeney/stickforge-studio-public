@@ -16,9 +16,11 @@
         "properties": {
           "narration": {"type": "string", "minLength": 1, "maxLength": 1200},
           "visual": {"type": "string", "minLength": 1},
-          "environment": {"enum": ["lab", "courtyard", "coast"]},
+          "environment": {"enum": ["lab", "courtyard", "coast", "roman-yard", "roman-cutaway", "roman-test"]},
           "expression": {"enum": ["neutral", "happy", "shocked", "angry", "confused", "afraid", "sad", "suspicious"]},
           "shot": {"enum": ["dolly", "orbit", "reveal", "tracking", "wide", "close"]},
+          "cue_word": {"type": "string", "pattern": "^[A-Za-z]+$"},
+          "action": {"enum": ["inspect", "mix", "grow", "seal"]},
           "sound": {"enum": ["click", "pop", "chime", "whoosh", "impact", "footsteps", "coins", "door", "water", "wind", "crowd", "comedic"]},
           "pose": {"enum": ["standing", "pointing", "running", "walking", "sitting", "falling", "carrying"]}
         }

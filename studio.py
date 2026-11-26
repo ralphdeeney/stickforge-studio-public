@@ -13,7 +13,7 @@ from engine.core import ROOT, Blocked, Store, load_config, production_lock, read
 from engine.benchmark import benchmark_scene
 from engine.post import assemble, contact_sheet, shot_review, validate_video
 from engine.rendering import (Colab, artifact_id, blender_path, create_package,
-                              local_render, missing_frames, render_remote,
+                              local_render, missing_frames, render_remote, render_free,
                               import_batch, bind_render)
 from engine.story import build_timeline, validate_schema, validate_timeline
 
@@ -56,6 +56,13 @@ def options():
         if name in ("render", "resume", "produce"):
             action.add_argument("--engine", choices=("eevee", "cycles"))
             action.add_argument("--backend", choices=("CUDA", "OPTIX"))
+            action.add_argument("--free-t4", action="store_true",
+                                help="Use the verified free-only T4 benchmark path")
+            action.add_argument("--frame-limit", type=int, metavar="FRAMES",
+                                help="Stop after this many verified frames and resume later")
+        if name == "resume":
+            action.add_argument("--recover-only", action="store_true",
+                                help="Collect verified batches from a prior free runtime without starting a new one")
         if name == "import-batch":
             action.add_argument("--file", type=Path, required=True)
             action.add_argument("--frames", type=int, nargs="+", required=True)
@@ -283,8 +290,19 @@ def job_action(args, cfg, store):
                         "backend": args.backend or previous.get("backend", "CUDA")}
         store.state(job, "RENDERING")
         try:
-            render_remote(store, job, directory, timeline, cfg["colab"], engine=settings["engine"],
-                          backend=settings["backend"], benchmark=is_benchmark)
+            if args.free_t4:
+                remaining = render_free(store, job, directory, timeline, cfg["colab"], engine=settings["engine"],
+                                        backend=settings["backend"], frame_limit=args.frame_limit,
+                                        recover_only=getattr(args, "recover_only", False))
+                if remaining:
+                    store.state(job, "RENDER_INTERRUPTED", f"{remaining} frames remain")
+                    print(f"{remaining} frames remain. Resume with --free-t4.")
+                    return
+            else:
+                if args.frame_limit or getattr(args, "recover_only", False):
+                    raise ValueError("--frame-limit and --recover-only require --free-t4")
+                render_remote(store, job, directory, timeline, cfg["colab"], engine=settings["engine"],
+                              backend=settings["backend"], benchmark=is_benchmark)
         except (Blocked, OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
             stage = "RENDER_INTERRUPTED" if bound.exists() else "GPU_UNAVAILABLE"
             store.state(job, stage, str(exc))
@@ -295,7 +313,12 @@ def job_action(args, cfg, store):
     if command == "package":
         manifest = create_package(directory, timeline, job, directory / "render.zip", cfg["colab"]["max_package_bytes"])
         benchmark_path = directory / "benchmark.json"
-        settings = read_json(benchmark_path) if benchmark_path.exists() else {"engine": "cycles", "backend": "CUDA"}
+        renderer = directory / "render-settings.json"
+        settings = {"engine": "cycles", "backend": "CUDA"}
+        if benchmark_path.exists():
+            settings = read_json(benchmark_path)
+        if renderer.exists():
+            settings = read_json(renderer)
         notebook_settings(directory, manifest, settings, benchmark_path.exists())
         print_json(manifest)
     if command in ("export", "produce"):
@@ -310,7 +333,15 @@ def job_action(args, cfg, store):
             raise
         store.state(job, "QUALITY_CHECK")
         shutil.copyfile(directory / "frames/frame-000001.png", target.with_name("thumbnail.png"))
-        report["speech_source"] = timing["source"]
+        reports = [read_json(path) for path in sorted(directory.glob("batch-*.json"))]
+        report.update({
+            "speech_source": timing["source"],
+            "render_settings": read_json(directory / "render-settings.json"),
+            "verified_gpu_frames": timeline["frame_count"],
+            "gpu_batch_reports": len(reports),
+            "peak_sampled_gpu_utilization_percent": max(
+                (batch["peak_gpu_utilization_percent"] for batch in reports), default=None),
+        })
         write_json(target.with_suffix(".qa.json"), report)
         store.state(job, "COMPLETED")
         print(target)
@@ -327,7 +358,7 @@ def digest_inputs(directory, timeline, job, cfg):
 
 def notebook_settings(directory, manifest, settings, benchmark):
     binding = {"job": manifest["job"], "inputs": manifest["inputs"], "engine": settings["engine"],
-               "backend": settings["backend"], "samples": 4 if benchmark else 24}
+               "backend": settings["backend"], "samples": settings.get("samples", 4 if benchmark else 24)}
     target = directory / "notebook-settings.json"
     if target.exists() and read_json(target) != binding:
         raise ValueError("Notebook settings changed. Create a new job for revised inputs.")

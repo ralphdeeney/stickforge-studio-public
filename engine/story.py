@@ -35,19 +35,31 @@ def build_timeline(script, timing, fps, size):
         starts.append(math.floor(words[matched]["start"] * fps) + 1)
     ends = [start - 1 for start in starts[1:]] + [frame_count]
     scenes = []
+    script_offset = 0
     for index, (scene, camera, start, end) in enumerate(zip(script["scenes"], cameras, starts, ends)):
         if start > end:
             raise ValueError("Scene timing collapses at the selected frame rate")
         left, right = (start - 1) / fps, min(end / fps, duration)
+        script_words = tokens(scene["narration"])
+        cue_time = left + min(0.3, (right - left) / 2)
+        if "cue_word" in scene:
+            cue_word = scene["cue_word"].casefold()
+            word_index = next((mapping[str(script_offset + i)] for i, word in enumerate(script_words)
+                               if word == cue_word and str(script_offset + i) in mapping), None)
+            if word_index is None:
+                raise ValueError(f"No aligned transcript word {cue_word!r} in scene {index + 1}")
+            cue_time = words[word_index]["start"]
+        script_offset += len(script_words)
         scenes.append({
             **scene, "id": f"shot-{index + 1:02}", "start": left, "end": right,
             "start_frame": start, "end_frame": end,
             "words": [word for word in words if word["start"] < right and word["end"] > left],
             "character": "milo", "character_position": [-0.9, 0, 0],
-            "prop": "levitating-cube", "lighting": "warm key and teal fill",
+            "prop": "mortar-sample" if scene["environment"].startswith("roman-") else "levitating-cube",
+            "lighting": "warm key and teal fill",
             "camera": camera, "background_motion": "slow instrument rotation",
             "transition": "continuous" if index and scene["environment"] == scenes[-1]["environment"] else "cut",
-            "sound_cues": [{"kind": scene["sound"], "time": left + min(0.3, (right - left) / 2)}]
+            "sound_cues": [{"kind": scene["sound"], "time": cue_time}]
             if "sound" in scene else [],
         })
     timeline = {"fps": fps, "size": size, "frame_count": frame_count, "duration": duration, "scenes": scenes}

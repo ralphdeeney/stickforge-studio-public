@@ -35,7 +35,7 @@ LEGS = {
 
 
 @lru_cache(maxsize=128)
-def svg(expression="neutral", pose="standing", mouth=False, blink=False):
+def svg(expression="neutral", pose="standing", mouth=False, blink=False, costume="workshop"):
     smile, brow = EXPRESSIONS[expression]
     eyes = ('<path d="M94 79h10m32 0h10" stroke-width="4"/>' if blink else
             f'<g fill="{INK}" stroke="none"><ellipse cx="99" cy="77" rx="4" ry="7"/>'
@@ -43,14 +43,21 @@ def svg(expression="neutral", pose="standing", mouth=False, blink=False):
     mouth_shape = EXPRESSIONS["shocked"][0] if mouth else smile
     legs = LEGS.get(pose, LEGS["standing"])
     prop = '<rect x="98" y="158" width="38" height="32" rx="5" fill="#ffcb69"/>' if pose == "carrying" else ""
+    workshop_hat = '<path d="M60 65q-3-37 55-43 46-5 62 35l-40-8-17 12-17-10-24 13z" fill="#55b9a8"/>'
+    roman_hair = '<path d="M62 66q-5-38 49-44 50 0 65 34l-19 7-19-14-13 13-14-12-15 19-12-7-12 6z" fill="#704737"/>'
+    workshop_panel = '<path d="M95 155q25 14 49 0v20q-24 16-49 0z" fill="#ffcb69" stroke-width="4"/>'
+    roman_belt = '<path d="M91 157q30 15 58 0l3 10q-32 16-64 0z" fill="#8e4529" stroke-width="4"/>'
+    body = "#e0b56a" if costume == "roman" else "#ee754a"
+    headwear = roman_hair if costume == "roman" else workshop_hat
+    clothing_detail = roman_belt if costume == "roman" else workshop_panel
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="240" height="256" viewBox="0 0 240 256">
     <g stroke="{INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
       <path d="{legs}" fill="none" stroke-width="12"/>
       <path d="{ARMS[pose]}" fill="none" stroke-width="11"/>
-      <path d="M94 126q26-15 52 0l13 62q-39 23-78 0z" fill="#ee754a"/>
-      <path d="M95 155q25 14 49 0v20q-24 16-49 0z" fill="#ffcb69" stroke-width="4"/>
+      <path d="M94 126q26-15 52 0l13 62q-39 23-78 0z" fill="{body}"/>
+      {clothing_detail}
       <path d="M63 74q-2-43 47-49 56-8 66 44 6 51-36 58-75 10-77-53z" fill="#fff6e7"/>
-      <path d="M60 65q-3-37 55-43 46-5 62 35l-40-8-17 12-17-10-24 13z" fill="#55b9a8"/>
+      {headwear}
       <path d="M89 63l18 {brow}m27 {-brow}l18 {brow}" fill="none" stroke-width="3.5"/>
       {eyes}
       <path d="{mouth_shape}" fill="none" stroke-width="4"/>
@@ -59,19 +66,20 @@ def svg(expression="neutral", pose="standing", mouth=False, blink=False):
 
 
 def character_assets(directory, scenes):
+    costume = "roman" if any(scene["environment"].startswith("roman-") for scene in scenes) else "workshop"
     directory.mkdir(parents=True, exist_ok=True)
     combos = {(scene["expression"], scene.get("pose", "standing")) for scene in scenes}
     for expression, pose in sorted(combos):
         for state in ("rest", "talk", "blink"):
             name = f"milo-{expression}-{pose}-{state}"
-            data = svg(expression, pose, state == "talk", state == "blink").encode()
+            data = svg(expression, pose, state == "talk", state == "blink", costume).encode()
             atomic(directory / (name + ".svg"), data)
             atomic(directory / (name + ".png"), cairosvg.svg2png(bytestring=data))
     sheet = Image.new("RGB", (800, 470), "#f8efe0")
     draw = ImageDraw.Draw(sheet)
     for index, expression in enumerate(EXPRESSIONS):
         from io import BytesIO
-        avatar = Image.open(BytesIO(cairosvg.svg2png(bytestring=svg(expression).encode()))).convert("RGBA")
+        avatar = Image.open(BytesIO(cairosvg.svg2png(bytestring=svg(expression, costume=costume).encode()))).convert("RGBA")
         avatar.thumbnail((166, 185))
         x, y = (index % 4) * 200, (index // 4) * 235
         sheet.paste(avatar, (x + 17, y + 14), avatar)

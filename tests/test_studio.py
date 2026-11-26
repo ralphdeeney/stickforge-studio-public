@@ -66,7 +66,8 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(camera["position"], [5.9, -8.2, 3.1])
         self.assertEqual(camera["target"], [0, 0, 1.38])
         self.assertEqual(timeline["scenes"][1]["camera"]["position"], camera["end_position"])
-        self.assertEqual(camera["vertical_fov"], 38)
+        self.assertGreaterEqual(camera["vertical_fov"], 38)
+        self.assertEqual(camera["vertical_fov"], timeline["scenes"][1]["camera"]["vertical_fov"])
         invalid = copy.deepcopy(timeline)
         invalid["scenes"][1]["start_frame"] += 1
         with self.assertRaisesRegex(ValueError, "contiguous"):

@@ -153,6 +153,24 @@ def validate_video(path, size, fps, duration, frames, threads):
             or abs(float(audio["duration"]) - duration) > 0.08
             or abs(float(probe["format"]["duration"]) - duration) > 0.08):
         raise ValueError("Encoded MP4 does not match the expected timeline or format")
-    run("ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", threads, "-i", path, "-f", "null", "-")
-    return {"width": size[0], "height": size[1], "fps": fps, "duration": float(probe["format"]["duration"]),
-            "frames": frames, "video": "h264", "audio": "aac", "pixel_format": "yuv420p", "decoded": True}
+    decoded = run("ffmpeg", "-nostdin", "-v", "info", "-xerror", "-threads", threads,
+                  "-filter_threads", threads, "-i", path, "-af", "volumedetect",
+                  "-vf", "scale=180:320:flags=area,freezedetect=n=-60dB:d=0.25",
+                  "-f", "null", "-", text=True, capture_output=True).stderr
+    mean = re.search(r"mean_volume: (-?[0-9.]+) dB", decoded)
+    peak = re.search(r"max_volume: (-?[0-9.]+) dB", decoded)
+    freezes = []
+    open_start = None
+    actual_duration = float(probe["format"]["duration"])
+    for event, second in re.findall(r"lavfi\.freezedetect\.freeze_(start|end): ([0-9.]+)", decoded):
+        if event == "start":
+            open_start = float(second)
+        elif open_start is not None:
+            freezes.append({"start": open_start, "end": float(second)})
+            open_start = None
+    if open_start is not None:
+        freezes.append({"start": open_start, "end": actual_duration})
+    return {"width": size[0], "height": size[1], "fps": fps, "duration": actual_duration,
+            "frames": frames, "video": "h264", "audio": "aac", "pixel_format": "yuv420p", "decoded": True,
+            "audio_mean_dbfs": float(mean[1]) if mean else None,
+            "audio_peak_dbfs": float(peak[1]) if peak else None, "near_static_intervals": freezes}

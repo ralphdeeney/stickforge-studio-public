@@ -34,11 +34,13 @@ Review the script before approving it. Review the alignment report, character de
 uv run python studio.py approve --job "$job" --stage character
 uv run python studio.py approve --job "$job" --stage storyboard
 uv run python studio.py approve --job "$job" --stage render
-uv run python studio.py render --job "$job" --engine cycles --backend CUDA
+uv run python studio.py render --job "$job" --free-t4
 uv run python studio.py export --job "$job"
 uv run python studio.py validate --job "$job"
 ```
 
-Choose a renderer after validating it with the GPU benchmark. Use `resume --job "$job"` to retry rendering from verified checkpoints with the previous renderer settings. Use `produce` to run the applicable stages with prior approvals. Optional music can be supplied at export if its usage rights are documented.
+The free-only route uses a dedicated Colab T4 with Cycles CUDA and requires a verified zero paid compute-unit balance. Start a bounded tranche with `render --job "$job" --free-t4 --frame-limit 48`. Use `resume --job "$job" --free-t4` to continue from verified frames. Add `--recover-only` to collect completed archives from a previously started runtime without allocating another one. Each job preserves its render engine and inputs across sessions. Use `produce` to run the applicable stages with prior approvals. Optional music can be supplied at export if its usage rights are documented.
 
 [Architecture](ARCHITECTURE.md) · [Progress](PROGRESS.md) · [Test report](TEST_REPORT.md) · [GPU benchmark](GPU_BENCHMARK.md) · [Kit audit](KIT_AUDIT.md)
+
+The [Roman concrete production script](examples/roman-concrete.json) cites primary research. It uses the original masonry yard, mortar cutaway and water-test environments. Use `storyboard --production` for the 1080 × 1920 render preset. Use the preview preset during creative review.
