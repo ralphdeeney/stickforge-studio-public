@@ -28,3 +28,5 @@ Job `a4056a72fffd` completed a real end-to-end run. The existing live Deepgram n
 FFmpeg encoded and fully decoded the 4.875-second vertical MP4 at 360 × 640 and 24 FPS with H.264 video and AAC audio. The measured audio peak was -1.9 dBFS and the near-static interval detector reported none. Peak sampled GPU utilization was 41%. The final action and caption were inspected in an encoded frame. MP4 SHA-256 is `dfa58c76a0b6be0bae549ab40925cd9458df17c1d5ed1745f42e3ef2db459b89`.
 
 `outputs/a4056a72fffd/stickforge.mp4` and `outputs/a4056a72fffd/stickforge.qa.json` contain the deliverable and QA data.
+
+The complete Full HD rerender, job `7035545dc568`, exported to `outputs/7035545dc568/stickforge.mp4`. It contains 117 distinct verified CUDA frames at 1080 × 1920 and 24 FPS, real cached Deepgram speech, captions and effects. FFmpeg fully decoded its 4.875-second H.264/AAC output. Audio peak was -1.9 dBFS with no detected near-static intervals. The official CLI transferred verified batches during rendering and confirmed that no session was active after release. MP4 SHA-256 is `9a14d8bd5e020d363271ece12a18fc292a1b6c60f92d7bb31dfedcde353a676d`.
