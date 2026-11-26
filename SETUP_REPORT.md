@@ -23,7 +23,7 @@ uv run python studio.py doctor
 
 ## Authorize the official Colab CLI
 
-The SDK is already available on the VM at `.tools/google-cloud-sdk/bin/gcloud`. Use the Instabox terminal and its browser. On a separate headless system, Google documents the `--no-browser` remote bootstrap flow. If Google prompts for an OAuth client ID for the Colab scope, use an authorized Desktop OAuth client JSON with `--client-id-file` and store it securely outside this repository. [Google ADC login reference](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login) · [Official Colab operator instructions](https://github.com/googlecolab/google-colab-cli/tree/main/skills/colab-operator)
+The SDK is already available on the VM at `.tools/google-cloud-sdk/bin/gcloud`. Use the Instabox terminal and its browser. When the desktop browser is inaccessible, `./scripts/colab-login --no-launch-browser` starts the headless code flow. Open the displayed Google authorization URL on a trusted device and enter the returned one-time code at the CLI prompt. This route succeeded on Instabox. Google also documents the `--no-browser` remote bootstrap flow. If Google prompts for an OAuth client ID for the Colab scope, use an authorized Desktop OAuth client JSON with `--client-id-file` and store it securely outside this repository. [Google ADC login reference](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login) · [Official Colab operator instructions](https://github.com/googlecolab/google-colab-cli/tree/main/skills/colab-operator)
 
 ```sh
 cd /data/projects/stickforge
