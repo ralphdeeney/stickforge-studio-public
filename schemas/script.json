@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["audience", "question", "research", "references", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "audience": {"type": "string", "minLength": 1},
+    "question": {"type": "string", "minLength": 1},
+    "research": {"type": "array", "items": {"type": "string"}},
+    "references": {"type": "array", "items": {"type": "string", "pattern": "^https://"}},
+    "scenes": {
+      "type": "array", "minItems": 1, "maxItems": 30,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["narration", "visual", "environment", "expression", "shot"],
+        "properties": {
+          "narration": {"type": "string", "minLength": 1, "maxLength": 1200},
+          "visual": {"type": "string", "minLength": 1},
+          "environment": {"enum": ["lab", "courtyard", "coast"]},
+          "expression": {"enum": ["neutral", "happy", "shocked", "angry", "confused", "afraid", "sad", "suspicious"]},
+          "shot": {"enum": ["dolly", "orbit", "reveal", "tracking", "wide", "close"]},
+          "sound": {"enum": ["click", "pop", "chime", "whoosh", "impact", "footsteps", "coins", "door", "water", "wind", "crowd", "comedic"]},
+          "pose": {"enum": ["standing", "pointing", "running", "walking", "sitting", "falling", "carrying"]}
+        }
+      }
+    }
+  }
+}

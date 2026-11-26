@@ -1,0 +1,12 @@
+.venv/
+.tools/
+.env
+.env.*
+!.env.example
+__pycache__/
+node_modules/
+storage/
+jobs/
+outputs/
+original-kit/*
+!original-kit/.gitkeep

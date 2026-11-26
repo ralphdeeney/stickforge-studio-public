@@ -1,0 +1,11 @@
+# Test report
+
+## Automated development checks
+
+Before the live-account test, `uv run python -m unittest discover -s tests -v` passed 11 checks. They covered configuration and secret permissions, schema and frame validation, character determinism, caption escaping and timing, safe packaging, SQLite state, file corruption detection, speech parsing, and actual local FFmpeg encoding, ffprobe inspection and decode. The speech HTTP cache and Colab interrupted-batch tests used mocks during development. Those tests establish behavior under controlled inputs.
+
+## Live and local evidence
+
+- Official Colab CLI 0.8.0 installed and command help verified. Initial read-only usage and session checks failed due to missing credentials. See GPU_BENCHMARK.md for cloud status.
+- The Deepgram project query returned HTTP 200. The balance query returned HTTP 403. The account owner confirmed free credits with paid overage disabled. Real Aura and Nova requests generated a 48 kHz mono PCM WAV and 10 aligned words. Verified WAV length was 4.838792 seconds. Request usage estimate was $0.00233 based on the configured rates.
+- Local fixture QA produced and decoded a 5.0-second H.264/AAC MP4 from 120 real Blender frames. This was an initial engineering check. The real speech preview is tracked under job a4056a72fffd.

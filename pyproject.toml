@@ -1,0 +1,5 @@
+[project]
+name = "stickforge"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["cairosvg>=2.8,<3", "jsonschema>=4.23,<5", "pillow>=11,<13"]

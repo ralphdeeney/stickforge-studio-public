@@ -1,0 +1,11 @@
+# Architecture
+
+Python owns SQLite job state, artifact validation and stage orchestration. Files live in the per-job directory. Project-wide locking bounds concurrent production. The CLI accepts schema-validated Codex-authored JSON and persists approvals against the current input contents. The installed Codex CLI supports `codex exec`; this project accepts reviewed script files without starting another AI process.
+
+Speech calls use the Deepgram REST APIs. The audio path generates or reuses cached WAV audio, applies FFmpeg loudness and pacing, checks duration, and submits the processed audio for speech-to-text. It stores normalized word times, confidence and script alignment. Scene boundaries derive from transcript anchors. The current version preserves leading and trailing speech audio.
+
+Three.js projects landmarks through sampled perspective camera poses and exports Blender coordinates as `[x, -z, y]` for Three.js `[x, y, z]`. The conversion preserves handedness, units and horizontal x. FOV is vertical. Blender aims its local -Z axis at the converted target with local Y up. Continuous neighboring shots share camera endpoints. The prototype uses a single procedural workshop layout with three material palettes, one named cast member and a levitating cube. Visual notes guide reviews and further authoring.
+
+Blender combines a textured character plane, physical meshes, animation and area lights. A zip package includes the exact render inputs and their hashes. The named T4 session processes bounded sets of frames. The local import validates archive members, checks input identity, verifies PNG output dimensions and content hashes, writes the files and records checkpoints. A fresh session can continue from missing or corrupt frames. Production tracks the renderer and inputs across batch exports.
+
+FFmpeg overlays ASS captions with per-word highlighting, mixes sound cues against narration, and assembles H.264 and AAC with fast start. FFprobe and a full decode validate the result. Motion previews require live Deepgram timing. The GPU benchmark uses a standalone geometry and camera test with no speech inputs. Asset and job metadata remain local. SQLite holds job and checkpoint records, while larger timing, QA and cost artifacts are JSON files.

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fps", "size", "duration", "frame_count", "scenes"],
+  "properties": {
+    "fps": {"enum": [24, 30]},
+    "size": {"enum": [[180,320],[360,640],[540,960],[1080,1920]]},
+    "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": 120},
+    "frame_count": {"type": "integer", "minimum": 1},
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id","start","end","start_frame","end_frame","words","narration","visual","environment","expression","shot","character","character_position","prop","lighting","camera","background_motion","transition","sound_cues"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","pattern":"^shot-[0-9]{2}$"},
+          "start": {"type":"number","minimum":0}, "end":{"type":"number","exclusiveMinimum":0},
+          "start_frame":{"type":"integer","minimum":1}, "end_frame":{"type":"integer","minimum":1},
+          "words":{"type":"array","items":{"type":"object","required":["word","start","end"]}},
+          "narration":{"type":"string"}, "visual":{"type":"string"},
+          "environment":{"enum":["lab","courtyard","coast"]},
+          "expression":{"enum":["neutral","happy","shocked","angry","confused","afraid","sad","suspicious"]},
+          "shot":{"enum":["dolly","orbit","reveal","tracking","wide","close"]},
+          "character":{"const":"milo"}, "character_position":{"$ref":"#/$defs/vector"},
+          "prop":{"const":"levitating-cube"}, "lighting":{"type":"string"},
+          "camera":{
+            "type":"object","additionalProperties":false,
+            "required":["position","end_position","target","vertical_fov","easing"],
+            "properties":{
+              "position":{"$ref":"#/$defs/vector"},"end_position":{"$ref":"#/$defs/vector"},
+              "target":{"$ref":"#/$defs/vector"},"vertical_fov":{"type":"number","minimum":15,"maximum":90},
+              "easing":{"const":"smoothstep"}
+            }
+          },
+          "transition":{"enum":["continuous","cut"]},"background_motion":{"type":"string"},
+          "sound":{"type":"string"},"pose":{"type":"string"},
+          "sound_cues":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["kind","time"],"properties":{"kind":{"type":"string"},"time":{"type":"number","minimum":0}}}}
+        }
+      }
+    }
+  },
+  "$defs":{"vector":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-100,"maximum":100}}}
+}

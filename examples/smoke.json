@@ -1,0 +1,10 @@
+{
+  "audience": "Short-form animation viewers",
+  "question": "What happens when a curious inventor taps a floating cube?",
+  "research": ["Original fiction set in a miniature workshop."],
+  "references": [],
+  "scenes": [
+    {"narration": "Milo tapped the cube.", "visual": "Milo points toward a floating cube beside the workbench.", "environment": "lab", "expression": "confused", "pose": "pointing", "shot": "reveal", "sound": "click"},
+    {"narration": "It spun, blinked, and floated away!", "visual": "The cube rises and spins as Milo recoils.", "environment": "lab", "expression": "shocked", "pose": "falling", "shot": "orbit", "sound": "chime"}
+  ]
+}
