@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+sdk = Path(__file__).resolve().parents[1] / ".tools/google-cloud-sdk/bin/gcloud"
+gcloud = str(sdk) if sdk.is_file() else shutil.which("gcloud")
+if not gcloud:
+    raise SystemExit("Install the Google Cloud SDK to use Colab MCP")
+token = subprocess.run(
+    [gcloud, "auth", "application-default", "print-access-token"],
+    stdout=subprocess.PIPE, text=True, check=True, timeout=15,
+).stdout.strip()
+if not token:
+    raise SystemExit("No Google ADC access token was returned")
+print(json.dumps({"Authorization": f"Bearer {token}"}))

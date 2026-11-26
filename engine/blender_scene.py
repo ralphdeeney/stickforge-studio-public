@@ -121,7 +121,7 @@ def initialize(settings, environment, textures, options):
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.23, 0.36, 0.42, 1)
     scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.37
-    scene.render.engine = "CYCLES" if options.engine == "cycles" else "BLENDER_EEVEE"
+    scene.render.engine = "CYCLES" if options.engine == "cycles" else "BLENDER_EEVEE_NEXT"
     if options.engine == "cycles":
         scene.cycles.samples = options.samples
         scene.cycles.use_denoising = True
@@ -138,12 +138,6 @@ def initialize(settings, environment, textures, options):
             print(f"Cycles {options.backend} GPU devices: {[device.name for device in devices]}", flush=True)
     else:
         scene.eevee.taa_render_samples = options.samples
-        if options.gpu:
-            import gpu
-            backend = gpu.platform.renderer_get()
-            print(f"EEVEE graphics renderer: {backend}", flush=True)
-            if "nvidia" not in gpu.platform.vendor_get().lower():
-                raise RuntimeError("EEVEE did not report an NVIDIA graphics device")
     scene.render.resolution_x, scene.render.resolution_y = settings["size"]
     scene.render.resolution_percentage = 100
     scene.render.fps = settings["fps"]

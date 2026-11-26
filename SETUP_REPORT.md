@@ -38,7 +38,15 @@ For a manually initiated test, create a package with `gpu-test --prepare-only`. 
 
 ## Hosted MCP
 
-Codex 0.171.0 has a global Streamable HTTP entry named colab for the official endpoint. `codex mcp get colab` verified the stored configuration. The entry reads a short-lived bearer token from `COLAB_MCP_ACCESS_TOKEN`. Google requires MCP enablement and authorization for the relevant Cloud project and principal. Google’s hosted MCP documentation states that it supports preregistered OAuth clients and bearer headers, with dynamic client registration unavailable. The exact project and user authorization are pending, so tool discovery and execution remain unverified. The CLI production path works independently of the MCP connection. [Colab MCP reference](https://developers.google.com/colab/api/reference/mcp) · [Google MCP authentication](https://docs.cloud.google.com/mcp/authenticate-mcp) · [Codex MCP configuration](https://developers.openai.com/codex/mcp/)
+Codex 0.171.0 has a global Streamable HTTP entry named colab for the official endpoint. Use the following configuration on this VM.
+
+```toml
+[mcp_servers.colab]
+url = "https://colaboratory.googleapis.com/mcp"
+http_headers_helper = "/data/projects/stickforge/scripts/colab-mcp-headers"
+```
+
+The helper uses the existing Google ADC login to get a short-lived token. Codex expects a command string. After fixing the helper format, `codex mcp list` succeeded and a fresh Codex app-server loaded all ten Colab tools. Google returned HTTP 403 on a subscription query because the call lacked a Google Cloud quota project. Account calls require an approved existing project with the relevant API access and permissions. The CLI uses the same Google login independently of the MCP quota project. [Colab MCP reference](https://developers.google.com/colab/api/reference/mcp) · [Google MCP authentication](https://docs.cloud.google.com/mcp/set-up-authentication-mcp-servers) · [Codex MCP configuration](https://developers.openai.com/codex/mcp/)
 
 ## Enable Deepgram
 

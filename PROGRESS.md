@@ -8,7 +8,7 @@ The StickStyle archive is awaiting a manual download from the author's site. [Ki
 
 ## 2–3. Colab and benchmark
 
-Installed official Colab CLI 0.8.0, verified command syntax and implemented the named-session adapter. Configured the hosted Colab MCP endpoint with a bearer token environment variable. Prepared the notebook and local GPU test package. Initial account checks reached the CLI and reported missing Google credentials. Completed Google OAuth through the headless browser-code flow. Read-only Colab sessions and usage both succeeded. The account reports zero available compute units and no active runtime. [GPU benchmark](GPU_BENCHMARK.md)
+Installed official Colab CLI 0.8.0, verified command syntax and completed Google OAuth through the headless browser-code flow. The CLI provisioned a standard T4 at zero compute-unit balance. Cycles CUDA one-frame and 24-frame GPU tests rendered, transferred and verified on Instabox. Both benchmark runtimes were released after validation. Configured hosted MCP using a command-string ADC helper and verified the ten-tool catalog through a fresh Codex app-server. Google requires a quota project for MCP account calls, and the user chose to keep MCP optional. [GPU benchmark](GPU_BENCHMARK.md)
 
 ## 4. API speech
 
@@ -18,4 +18,4 @@ Deepgram accepted the supplied key for the read-only project API. The balance en
 
 Implemented script and timeline validation, transcript-derived scene boundaries, Three.js camera validation, deterministic SVG character poses, Blender workshop geometry and reusable renderer code, checkpointed packaging, ASS word highlights, effects and MP4 validation. The first local pass checked Blender and FFmpeg using development fixture timings. The production CLI now requires live Deepgram speech for motion previews. Job a4056a72fffd produced and fully decoded outputs/a4056a72fffd/preview.mp4, a 4.875-second 360 × 640 preview with 117 real Blender Cycles CPU frames, real narration, captions and sound effects.
 
-Current art scope is one reusable cast member and workshop geometry with alternate palettes. Broader procedural scenes, configurable cast, the StickStyle rules, live GPU utilization, GPU artifact retrieval, the 30-second production and optional publishing still require work and verification. Dashboard and publishing depend on the CLI production pipeline and applicable approvals.
+Current art scope is one reusable cast member and workshop geometry with alternate palettes. Live GPU utilization and artifact retrieval are verified at benchmark size. Broader procedural scenes, configurable cast, the StickStyle rules, a complete narrated GPU production and optional publishing still require work and verification. Dashboard and publishing depend on the CLI production pipeline and applicable approvals.

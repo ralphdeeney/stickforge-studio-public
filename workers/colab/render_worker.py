@@ -57,8 +57,13 @@ def prepare(root, expected=None):
                 raise ValueError("Blender release checksum mismatch")
         subprocess.run(["tar", "-xJf", path, "-C", root], check=True, timeout=180)
         path.unlink()
-    subprocess.run([blender, "--version"], check=True)
-    subprocess.run(["nvidia-smi"], check=True)
+    version = subprocess.check_output([blender, "--version"], text=True, timeout=20)
+    print(version.splitlines()[0], flush=True)
+    hardware = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv"],
+        text=True, timeout=20,
+    )
+    print(hardware.strip(), flush=True)
 
 
 def render_batch(root, frames, engine="cycles", backend="CUDA", samples=24):
@@ -68,17 +73,28 @@ def render_batch(root, frames, engine="cycles", backend="CUDA", samples=24):
     output.mkdir(exist_ok=True)
     blender = root / ARCHIVE.removesuffix(".tar.xz") / "blender"
     log = root / "gpu-samples.csv"
+    graphics_flags = ["--debug-gpu"] if engine == "eevee" else []
     start = time.monotonic()
     with log.open("w") as data:
         monitor = subprocess.Popen(
             ["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu,driver_version",
              "--format=csv", "-lms", "200"], stdout=data)
         try:
-            subprocess.run([blender, "-b", "-t", "2", "--python-exit-code", "1",
+            result = subprocess.run([blender, "-b", "-t", "2", *graphics_flags, "--python-exit-code", "1",
                             "--python", root / "input/blender_scene.py", "--", "--gpu", "--engine", engine,
                             "--backend", backend, "--samples", str(samples), "--input", root / "input",
                             "--output", output, "--frames", ",".join(map(str, frames))],
-                           check=True, timeout=220)
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=220)
+            (root / "blender-render.log").write_text(result.stdout)
+            if result.returncode:
+                raise RuntimeError(f"Blender {engine} exited with code {result.returncode}\n"
+                                   f"{result.stdout[-5000:]}")
+            if engine == "eevee" and any(
+                    name in result.stdout.lower() for name in ("llvmpipe", "softpipe", "software rasterizer")):
+                raise RuntimeError("EEVEE selected a software graphics device")
+            for line in result.stdout.splitlines():
+                if "GPU devices:" in line or "graphics renderer:" in line:
+                    print(line, flush=True)
         finally:
             monitor.terminate()
             monitor.wait(timeout=10)

@@ -11,3 +11,8 @@ Before the live-account test, `uv run python -m unittest discover -s tests -v` p
 - Local fixture QA produced and decoded a 5.0-second H.264/AAC MP4 from 120 real Blender frames. This was an initial engineering check. The real speech preview is tracked under job a4056a72fffd.
 
 - Live-audio preview fully decoded at 360 × 640, 24 FPS, 117 frames, 4.875 seconds, H.264 and AAC. SHA-256 is `4cba6e0157e4ff194411b9fd7a48d15b7302e77155936149b1dda6d886a2bc76`. Visual inspection confirmed the character, cube, environment and timed caption highlight.
+
+- A new Codex app-server successfully listed the 10 Colab MCP tools after the helper configuration was corrected to a string. Hosted read-only account calls returned HTTP 403 because Google requires a quota project.
+- A live Colab Tesla T4 produced and returned a verified Cycles CUDA frame. The worker sampled 16% peak GPU utilization and 745 MiB peak GPU memory. Blender EEVEE exited with code 1 on the first attempt.
+- A 24-frame live Cycles CUDA run returned 24 distinct PNG digests, 1.98 seconds per frame on average, and 20% peak sampled GPU utilization. The T4 runtime was released after verification.
+- EEVEE retests fixed the Blender engine enum and removed the use of Blender’s background-incompatible Python drawing API. The latest headless attempt did not record NVIDIA utilization, so its output was not accepted as a verified GPU render.
