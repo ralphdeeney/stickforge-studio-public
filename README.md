@@ -44,3 +44,18 @@ The free-only route uses a dedicated Colab T4 with Cycles CUDA and requires a ve
 [Architecture](ARCHITECTURE.md) · [Progress](PROGRESS.md) · [Test report](TEST_REPORT.md) · [GPU benchmark](GPU_BENCHMARK.md) · [Kit audit](KIT_AUDIT.md)
 
 The [Roman concrete production script](examples/roman-concrete.json) cites primary research. It uses the original masonry yard, mortar cutaway and water-test environments. Use `storyboard --production` for the 1080 × 1920 render preset. Use the preview preset during creative review.
+
+## Local script dashboard
+
+From the project directory, run `uv run python -m dashboard.server` and open
+`http://127.0.0.1:8765/` in the Instabox Computer tab. Write or paste a script,
+or generate a draft from a topic using the signed-in Codex CLI. Blank lines
+separate shots. Choose a duration from 45 to 60 seconds and a scene set.
+
+**Render preview** creates a captioned storyboard MP4 with camera motion and effects.
+Select a **Deepgram voice** and approve free-credit use to make a narrated preview.
+Natural speed follows the voice's delivery. **Fit selected duration** adjusts
+the delivery to the runtime chosen in the editor.
+The CLI's default voice is the `voice` entry in the `[audio]` section of
+[`config/studio.toml`](config/studio.toml). The output library plays and downloads
+completed videos. Dashboard files and render logs live under `storage/dashboard/`.

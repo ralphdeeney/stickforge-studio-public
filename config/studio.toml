@@ -6,7 +6,7 @@ production_size = [1080, 1920]
 font = "DejaVu Sans"
 
 [audio]
-voice = "aura-2-thalia-en"
+voice = "aura-2-arcas-en"
 stt_model = "nova-3"
 tts_per_character_usd = 0.00003
 stt_per_minute_usd = 0.0077

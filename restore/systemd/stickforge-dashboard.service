@@ -1,0 +1,11 @@
+[Unit]
+Description=StickForge dashboard
+
+[Service]
+WorkingDirectory=/data/projects/stickforge
+ExecStart=/data/projects/stickforge/.venv/bin/python -m dashboard.server --cloudflare-host render.litatech.xyz
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

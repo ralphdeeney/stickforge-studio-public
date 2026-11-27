@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>StickForge Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">S</span><span>StickForge <span class="muted brand-detail">Studio</span></span></a>
+      <a class="library-link" href="#library">Output library</a>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Video workspace</h1>
+      <p>Write, voice, and preview a vertical short.</p>
+    </div>
+    <div class="workspace">
+      <section class="editor panel" aria-labelledby="editor-title">
+        <div class="panel-heading">
+          <h2 id="editor-title">Script</h2>
+          <div class="switch" aria-label="Script mode">
+            <button type="button" data-mode="write" aria-pressed="true">Write</button>
+            <button type="button" data-mode="draft" aria-pressed="false">Generate</button>
+          </div>
+        </div>
+        <form id="draft-form" class="draft-form" hidden>
+          <label for="topic">Topic or idea</label>
+          <textarea id="topic" rows="2" maxlength="500" placeholder="Why do stars twinkle?"></textarea>
+          <div class="draft-actions">
+            <select id="tone" aria-label="Writing tone">
+              <option>Curious</option><option>Cinematic</option><option>Playful</option>
+            </select>
+            <button class="button secondary" id="generate" type="submit">Generate script</button>
+          </div>
+          <p class="helper" id="draft-status" role="status"></p>
+        </form>
+        <label for="title">Video title</label>
+        <input id="title" maxlength="120" placeholder="Give your video a title">
+        <div class="label-row">
+          <label for="script">Narration</label>
+          <button class="text-button" id="example" type="button">Load example</button>
+        </div>
+        <textarea id="script" spellcheck="true" maxlength="2000" rows="11" placeholder="Start with your hook. Separate shots with a blank line." aria-describedby="pacing"></textarea>
+        <div class="label-row metrics" id="pacing"><span id="word-count">0 words</span><span id="pacing-tip"></span></div>
+        <div class="settings">
+          <div>
+            <label for="duration">Duration</label>
+            <select id="duration">
+              <option value="45">45 seconds</option><option value="50">50 seconds</option>
+              <option value="55">55 seconds</option><option value="60">60 seconds</option>
+            </select>
+          </div>
+          <div>
+            <label for="style">Set</label>
+            <select id="style">
+              <option value="workshop">Workshop</option><option value="roman">Roman concrete</option><option value="outdoors">Outdoors</option>
+            </select>
+          </div>
+          <div>
+            <label for="voice">Deepgram voice</label>
+            <select id="voice" aria-describedby="voice-help"></select>
+          </div>
+          <div>
+            <label for="pace">Narration pace</label>
+            <select id="pace" aria-describedby="voice-help">
+              <option value="natural">Natural speed</option>
+              <option value="fit">Fit selected duration</option>
+            </select>
+          </div>
+        </div>
+        <p class="helper" id="voice-help">At natural speed, the script determines the narrated video's length.</p>
+        <label class="check"><input id="approve" type="checkbox"> <span>Use up to $0.08 of my existing Deepgram free credits for this render.</span></label>
+        <div class="render-actions">
+          <button type="button" class="button primary" id="render">Render preview</button>
+          <button type="button" class="button secondary" id="narrate" disabled>Render with voice</button>
+        </div>
+        <p class="helper status" id="render-status" role="status"></p>
+      </section>
+
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-heading">
+          <h2 id="preview-title">Preview</h2>
+          <span class="format">9:16</span>
+        </div>
+        <div class="stage">
+          <video id="video" controls playsinline preload="metadata" aria-label="Rendered video preview" poster="/sample/roman/thumbnail.png">
+            <source src="/sample/roman/stickforge.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="preview-footer">
+          <div><h3 id="output-title">How Roman concrete heals</h3><p id="output-detail">30 seconds · Narrated</p></div>
+          <a class="button secondary" id="download" href="/sample/roman/stickforge.mp4" download="stickforge.mp4">MP4</a>
+        </div>
+      </section>
+    </div>
+
+    <section id="library" class="panel library" aria-labelledby="library-title">
+      <div class="panel-heading"><h2 id="library-title">Output library</h2></div>
+      <div class="outputs" id="outputs"></div>
+    </section>
+  </main>
+</body>
+</html>

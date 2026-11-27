@@ -10,3 +10,6 @@ jobs/
 outputs/
 original-kit/*
 !original-kit/.gitkeep
+
+# Encrypted restore asset is downloaded from the private release.
+restore/project-credentials.enc.json

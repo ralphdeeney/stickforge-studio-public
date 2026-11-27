@@ -101,11 +101,16 @@ SOUNDS = {
 }
 
 
-def assemble(directory, timeline, timing, threads, font, output, music=None):
+def assemble(directory, timeline, timing, threads, font, output, music=None, *, picture_track=None):
     size, fps, duration = (timeline[key] for key in ("size", "fps", "duration"))
     captions(directory / "captions.ass", timing["words"], size, font)
     args = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-filter_threads", threads, "-filter_complex_threads",
-            threads, "-threads", threads, "-framerate", fps, "-i", "frames/frame-%06d.png", "-i", "narration.wav"]
+            threads, "-threads", threads]
+    if picture_track is None:
+        args.extend(["-framerate", fps, "-i", "frames/frame-%06d.png"])
+    else:
+        args.extend(["-i", picture_track.resolve()])
+    args.extend(["-i", "narration.wav"])
     filters = ["[1:a]apad[voice]"]
     mix = ["[voice]"]
     n = 2

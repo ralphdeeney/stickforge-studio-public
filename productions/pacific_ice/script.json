@@ -1,0 +1,46 @@
+{
+  "audience": "Short-form science and superhero fans",
+  "question": "Could Sub-Zero freeze the Pacific Ocean?",
+  "research": [
+    "Typical seawater starts freezing around minus 1.9 degrees Celsius.",
+    "The Pacific averages approximately 4,000 meters deep.",
+    "Sea ice floats, rejects brine into the water below, and insulates the ocean from the atmosphere."
+  ],
+  "references": [
+    "https://oceanservice.noaa.gov/facts/oceanfreeze.html",
+    "https://oceanexplorer.noaa.gov/ocean-fact/pacific-size/",
+    "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice"
+  ],
+  "scenes": [
+    {
+      "narration": "What if Sub-Zero tried to freeze the Pacific Ocean? Let's say his power pulls heat out of whatever he touches. He starts at the shore.",
+      "visual": "The ice wielder reaches over a cliff and sends a pulse into the waves.",
+      "environment": "coast", "expression": "confused", "shot": "reveal"
+    },
+    {
+      "narration": "The water starts turning to ice at about minus two degrees Celsius. A thin sheet spreads across the waves, and the ice floats.",
+      "visual": "An aerial camera follows an advancing front of ice as floes lock together.",
+      "environment": "coast", "expression": "shocked", "shot": "tracking"
+    },
+    {
+      "narration": "But look underneath. That's still liquid water. As the ice forms, it squeezes out extra salty water, which sinks. The ice also acts like a lid, slowing heat loss.",
+      "visual": "A cutaway reveals fish and animated brine plumes beneath the ice lid.",
+      "environment": "coast", "expression": "neutral", "shot": "close"
+    },
+    {
+      "narration": "And the Pacific averages four kilometers deep. If his power only cools the surface, he'd have to keep pulling heat through that lid from all the water below.",
+      "visual": "The camera plunges down a depth scale as heat moves upward and a sub descends.",
+      "environment": "coast", "expression": "shocked", "shot": "dolly"
+    },
+    {
+      "narration": "Even a surface freeze could block shipping lanes. But once he stops, warmer water can melt the ice from below.",
+      "visual": "A ship brakes at an ice barrier, then the shot cuts to warm currents breaking up the ice.",
+      "environment": "coast", "expression": "afraid", "shot": "wide"
+    },
+    {
+      "narration": "So unless his power can drain heat from the whole ocean at once, Sub-Zero makes a giant ice rink with an ocean underneath.",
+      "visual": "A split ice shelf reveals open water below as the camera pulls away.",
+      "environment": "coast", "expression": "happy", "shot": "orbit"
+    }
+  ]
+}

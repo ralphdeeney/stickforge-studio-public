@@ -1,0 +1,37 @@
+{
+  "public_url": "https://render.litatech.xyz/",
+  "origin": "http://127.0.0.1:8765",
+  "zone": "litatech.xyz",
+  "tunnel": {
+    "name": "stickforge-render",
+    "id": "569497bc-75ef-48f8-9347-95bbb9969b18",
+    "management": "Cloudflare remotely managed",
+    "dns_type": "proxied CNAME",
+    "dns_target": "569497bc-75ef-48f8-9347-95bbb9969b18.cfargotunnel.com",
+    "connector_token_path": "storage/dashboard/cloudflare-tunnel.token",
+    "cloudflared_version": "2026.11.1",
+    "protect_with_access": true
+  },
+  "cloudflare_access": {
+    "application": "StickForge Studio",
+    "team_name": "lucky-dream-a39e",
+    "audience": "4f76bc150369e8ca578fc9f3793f775db2975044fd569ea6525755b01f64e9a7",
+    "policy": "StickForge owner only",
+    "session_hours": 24,
+    "identity_provider": "Cloudflare"
+  },
+  "services": ["stickforge-dashboard.service", "stickforge-render-tunnel.service"],
+  "runtime": {
+    "os": "Debian 13 x86-64",
+    "python": "3.13.5",
+    "node": "22.23.3",
+    "ffmpeg": "7.1.5",
+    "blender": "4.5.17",
+    "colab_cli": "0.8.0",
+    "google_cloud_cli": "594.0.1",
+    "tts": "aura-2-arcas-en",
+    "stt": "nova-3",
+    "default_cli_speech_budget_usd": 0,
+    "colab_auth": "adc"
+  }
+}

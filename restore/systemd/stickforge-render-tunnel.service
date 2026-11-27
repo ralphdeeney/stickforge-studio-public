@@ -1,0 +1,12 @@
+[Unit]
+Description=Cloudflare connector for StickForge
+Wants=stickforge-dashboard.service
+After=stickforge-dashboard.service
+
+[Service]
+ExecStart=/data/projects/stickforge/storage/dashboard/cloudflared tunnel --no-autoupdate run --token-file /data/projects/stickforge/storage/dashboard/cloudflare-tunnel.token
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=default.target
